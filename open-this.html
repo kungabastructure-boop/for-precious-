@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>📬 open this</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 30%, #0a0a0a, #000000);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+            padding: 1.5rem;
+            cursor: default;
+        }
+
+        .stage {
+            max-width: 1300px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* GIANT APOLOGY TEXT */
+        .sorry-wrapper {
+            margin-bottom: 2rem;
+            animation: floatGlow 3s ease-in-out infinite;
+        }
+
+        .giant-sorry {
+            font-size: clamp(3.8rem, 15vw, 12rem);
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ff3366, #ff6b4a, #ff1a4f);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: gradientShift 4s ease infinite, textPulse 2s ease-in-out infinite;
+            text-transform: uppercase;
+            text-shadow: 0 0 12px rgba(255, 51, 102, 0.4);
+        }
+
+        .message-block {
+            margin-top: 0.5rem;
+            margin-bottom: 3rem;
+            transform: rotate(-0.5deg);
+        }
+
+        .hope-message {
+            font-size: clamp(2rem, 8vw, 5rem);
+            font-weight: 700;
+            background: linear-gradient(145deg, #ffffff, #ffbcbc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 20px #ff3366, 0 0 40px #ff1a4a;
+            animation: gentleFlicker 2.2s infinite alternate;
+            line-height: 1.3;
+        }
+
+        /* The REAL message container (appears after click) */
+        .real-message-box {
+            margin-top: 3rem;
+            padding: 2rem;
+            border-radius: 24px;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid #ff5c7c;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s cubic-bezier(0.2, 0.9, 0.4, 1.1), transform 0.6s ease;
+            pointer-events: none;
+        }
+
+        .real-message-box.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .real-message {
+            font-size: 1.6rem;
+            line-height: 1.5;
+            font-weight: 500;
+            color: #ffe1e6;
+            text-align: center;
+            font-family: inherit;
+        }
+
+        .real-message p {
+            margin: 1rem 0;
+        }
+
+        .playful-jab {
+            font-size: 1.3rem;
+            color: #ffaa77;
+            margin-top: 1.5rem;
+            font-style: italic;
+        }
+
+        .chat-button {
+            margin-top: 2rem;
+            background: #ff3366;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .chat-button:hover {
+            background: white;
+            color: #ff3366;
+            transform: scale(1.05);
+            box-shadow: 0 0 30px #ff3366;
+        }
+
+        /* Click prompt button */
+        .reveal-btn {
+            background: rgba(255, 51, 102, 0.2);
+            backdrop-filter: blur(12px);
+            border: 2px solid #ff4d6d;
+            padding: 1rem 2.5rem;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #ffced9;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-family: inherit;
+            margin: 2rem auto;
+            display: inline-block;
+        }
+
+        .reveal-btn:hover {
+            background: #ff3366;
+            color: black;
+            border-color: white;
+            transform: scale(1.02);
+            box-shadow: 0 0 20px #ff3366;
+        }
+
+        /* Hide initial content after reveal */
+        .initial-content {
+            transition: opacity 0.5s ease;
+        }
+
+        .initial-content.fade-out {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        /* Animated background */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .float-item {
+            position: absolute;
+            background: rgba(255, 80, 120, 0.25);
+            border-radius: 50%;
+            filter: blur(40px);
+            animation: floatAround 18s infinite alternate ease-in-out;
+        }
+
+        .footer-timer {
+            margin-top: 3rem;
+            font-size: 0.85rem;
+            color: #aa6f7c;
+            font-family: monospace;
+        }
+
+        /* Animations */
+        @keyframes floatGlow {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-8px); text-shadow: 0 0 20px #ff3366; }
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        @keyframes textPulse {
+            0% { opacity: 0.98; letter-spacing: -0.02em; }
+            50% { opacity: 1; letter-spacing: 0.01em; }
+            100% { opacity: 0.98; letter-spacing: -0.02em; }
+        }
+
+        @keyframes gentleFlicker {
+            0% { text-shadow: 0 0 5px #ff3366; opacity: 0.9;}
+            100% { text-shadow: 0 0 22px #ff5e7e; opacity: 1;}
+        }
+
+        @keyframes floatAround {
+            0% { transform: translate(0%, 0%) scale(1); opacity: 0.3; }
+            100% { transform: translate(10%, -15%) scale(1.6); opacity: 0.7; }
+        }
+
+        @media (max-width: 600px) {
+            .real-message {
+                font-size: 1.2rem;
+            }
+            .reveal-btn {
+                padding: 0.8rem 1.8rem;
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="animated-bg" id="animatedBg"></div>
+
+<div class="stage">
+    <!-- Initial content (fades after click) -->
+    <div class="initial-content" id="initialContent">
+        <div class="sorry-wrapper">
+            <div class="giant-sorry" id="sorryText">
+                I AM SORRY
+            </div>
+        </div>
+
+        <div class="message-block">
+            <div class="hope-message">
+                i hope this goes a long way<br>in fixing things
+            </div>
+        </div>
+
+        <button class="reveal-btn" id="revealBtn">✧ open this ✧</button>
+    </div>
+
+    <!-- The REAL message (hidden until click) -->
+    <div class="real-message-box" id="realMessageBox">
+        <div class="real-message">
+            <p>🗣️ <strong>I know I said sorry earlier...</strong></p>
+            <p>but you over strong head, abeg.</p>
+            <p>This might mean nothing or everything,</p>
+            <p style="font-size: 1.8rem; font-weight: bold; color: #ff6680;">but omoh come let's chat.</p>
+            <div class="playful-jab">
+                "my man, you sef no try oh" 😅
+            </div>
+            <button class="chat-button" id="chatNowBtn">💬 let's talk now</button>
+        </div>
+    </div>
+
+    <div class="footer-timer">
+        🌙 this page disappears in 7 days — but my feelings for you? steady o.
+    </div>
+</div>
+
+<script>
+    (function() {
+        // Floating background elements
+        const bgContainer = document.getElementById('animatedBg');
+        for (let i = 0; i < 12; i++) {
+            const blob = document.createElement('div');
+            blob.classList.add('float-item');
+            const size = Math.floor(Math.random() * 220) + 70;
+            blob.style.width = size + 'px';
+            blob.style.height = size + 'px';
+            blob.style.left = Math.random() * 100 + '%';
+            blob.style.top = Math.random() * 100 + '%';
+            blob.style.animationDuration = (Math.random() * 18 + 12) + 's';
+            blob.style.animationDelay = (Math.random() * -10) + 's';
+            blob.style.background = `radial-gradient(circle, rgba(255,70,100,0.25), rgba(255,40,80,0.1))`;
+            bgContainer.appendChild(blob);
+        }
+
+        const revealBtn = document.getElementById('revealBtn');
+        const initialContent = document.getElementById('initialContent');
+        const realMessageBox = document.getElementById('realMessageBox');
+        const chatBtn = document.getElementById('chatNowBtn');
+
+        // Reveal the real message
+        revealBtn.addEventListener('click', () => {
+            initialContent.classList.add('fade-out');
+            realMessageBox.classList.add('show');
+            
+            // Add heartbeat effect
+            document.body.style.transition = 'background 0.6s';
+            document.body.style.background = 'radial-gradient(circle at 30% 40%, #0f0a12, #020101)';
+            
+            // Playful bounce
+            const msgBox = realMessageBox;
+            msgBox.style.transform = 'scale(0.98)';
+            setTimeout(() => { msgBox.style.transform = ''; }, 200);
+        });
+
+        // Chat button - opens WhatsApp
+        chatBtn.addEventListener('click', () => {
+            const phoneNumber = "237651390793";
+            window.open(`https://wa.me/${phoneNumber}`, '_blank');
+        });
+
+        // Set expiry date (7 days from now)
+        const expirySpan = document.querySelector('.footer-timer');
+        const launchDate = new Date();
+        const expiryDate = new Date();
+        expiryDate.setDate(launchDate.getDate() + 7);
+        const formattedExpiry = expiryDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        
+        // Entrance animation
+        document.querySelector('.stage').style.animation = 'fadeIn 0.8s ease-out';
+        
+        // Add a small style for fadeIn
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .stage { animation: fadeIn 0.8s ease-out; }
+        `;
+        document.head.appendChild(style);
+    })();
+</script>
+</body>
+</html>
